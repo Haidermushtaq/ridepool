@@ -7,7 +7,7 @@ class RegisterRequest(BaseModel):
     password: str
     full_name: str
     phone: Optional[str] = None
-    role: str = "passenger"  # passenger | driver | admin
+    role: str = "passenger"  # passenger | driver — admin is never self-assignable via signup
 
 
 class LoginRequest(BaseModel):

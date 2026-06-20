@@ -9,6 +9,8 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/register", status_code=201)
 def register(req: RegisterRequest):
+    if req.role not in ("passenger", "driver"):
+        raise HTTPException(status_code=400, detail="role must be 'passenger' or 'driver'")
     sb = get_client()
     try:
         res = sb.auth.sign_up({"email": req.email, "password": req.password})
