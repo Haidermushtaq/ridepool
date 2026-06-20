@@ -1,0 +1,32 @@
+# --- secrets ---
+.env
+.env.local
+.env.*.local
+backend/.env
+
+# --- node ---
+node_modules/
+web/dist/
+web/.vercel/
+npm-debug.log*
+
+# --- python ---
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+backend/__pycache__/
+
+# --- flutter / dart ---
+ridepool_app/.dart_tool/
+ridepool_app/build/
+ridepool_app/.idea/
+ridepool_app/.flutter-plugins
+ridepool_app/.flutter-plugins-dependencies
+ridepool_app/*.iml
+
+# --- editor / os ---
+.DS_Store
+Thumbs.db
+.claude/scheduled_tasks.lock
