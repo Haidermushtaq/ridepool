@@ -1,3 +1,4 @@
+from datetime import datetime
 from fastapi import APIRouter, HTTPException, Depends, Query
 from core.auth import get_current_user
 from core.supabase_client import get_admin_client
@@ -107,7 +108,7 @@ def start_ride(ride_id: str, current_user: dict = Depends(get_current_user)):
     _assert_driver_ride(admin, ride_id, current_user["id"], "en_route")
     admin.table("rides").update({
         "status": "in_progress",
-        "started_at": "now()",
+        "started_at": datetime.utcnow().isoformat(),
     }).eq("id", ride_id).execute()
     return {"message": "Ride started"}
 
@@ -126,7 +127,7 @@ def complete_ride(ride_id: str, current_user: dict = Depends(get_current_user)):
     admin.table("rides").update({
         "status": "completed",
         "fare": fare["passenger_fare"],
-        "completed_at": "now()",
+        "completed_at": datetime.utcnow().isoformat(),
     }).eq("id", ride_id).execute()
 
     admin.table("driver_earnings").insert({
