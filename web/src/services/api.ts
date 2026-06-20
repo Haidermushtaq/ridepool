@@ -18,4 +18,19 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+// On token expiry/invalidation, clear the stale session so the user
+// is routed back to login instead of seeing repeated 401 errors.
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('ridepool-auth')
+      if (window.location.pathname !== '/auth/login') {
+        window.location.href = '/auth/login'
+      }
+    }
+    return Promise.reject(error)
+  },
+)
+
 export default api
