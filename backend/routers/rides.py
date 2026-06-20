@@ -87,6 +87,9 @@ def get_ride(ride_id: str, current_user: dict = Depends(get_current_user)):
     result = admin.table("rides").select("*").eq("id", ride_id).single().execute()
     if not result.data:
         raise HTTPException(status_code=404, detail="Ride not found")
+    if current_user["id"] not in (result.data.get("passenger_id"), result.data.get("driver_id")) \
+            and current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Not your ride")
     return result.data
 
 

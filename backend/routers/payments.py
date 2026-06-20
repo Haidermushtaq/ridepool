@@ -17,10 +17,13 @@ def _get_stripe():
 
 @router.post("/intent")
 def create_intent(body: dict, current_user: dict = Depends(get_current_user)):
+    amount = body.get("amount", 0)
+    if not isinstance(amount, (int, float)) or amount <= 0:
+        raise HTTPException(status_code=400, detail="amount must be a positive number")
     s = _get_stripe()
     try:
         intent = s.PaymentIntent.create(
-            amount=int(body.get("amount", 0) * 100),
+            amount=int(amount * 100),
             currency=body.get("currency", "pkr"),
             metadata={"ride_id": body.get("ride_id", ""), "user_id": current_user["id"]},
         )
@@ -42,11 +45,16 @@ def create_intent(body: dict, current_user: dict = Depends(get_current_user)):
 @router.post("/confirm")
 def confirm_payment(body: dict, current_user: dict = Depends(get_current_user)):
     admin = get_admin_client()
-    result = admin.table("payments").update({"status": "completed"}).eq(
+    payment = admin.table("payments").select("*").eq(
         "stripe_payment_intent_id", body.get("payment_intent_id")
-    ).execute()
-    if not result.data:
+    ).single().execute()
+    if not payment.data:
         raise HTTPException(status_code=404, detail="Payment not found")
+    if payment.data["user_id"] != current_user["id"]:
+        raise HTTPException(status_code=403, detail="Not your payment")
+    result = admin.table("payments").update({"status": "completed"}).eq(
+        "id", payment.data["id"]
+    ).execute()
     return result.data[0]
 
 

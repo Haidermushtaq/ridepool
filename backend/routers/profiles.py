@@ -43,6 +43,8 @@ def update_profile(user_id: str, body: ProfileUpdate, current_user: dict = Depen
 
 @router.get("/{user_id}/stats")
 def get_profile_stats(user_id: str, current_user: dict = Depends(get_current_user)):
+    if current_user["id"] != user_id and current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Cannot view another user's stats")
     admin = get_admin_client()
     rides = admin.table("rides").select("id,status,fare,created_at").eq("passenger_id", user_id).execute()
     completed = [r for r in (rides.data or []) if r["status"] == "completed"]
